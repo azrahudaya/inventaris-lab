@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Project RPL 2 - Inventaris Lab</title>
+<style>
+    @page { size: A4; margin: 18mm 21mm 16mm 21mm; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: Arial, "Liberation Sans", sans-serif;
+        font-size: 10pt;
+        line-height: 1.45;
+        color: #111;
+    }
+    .judul-atas {
+        font-size: 8.5pt;
+        letter-spacing: 0.4pt;
+        color: #444;
+        margin: 0 0 6px;
+    }
+    h1 {
+        font-size: 20pt;
+        line-height: 1.2;
+        margin: 0 0 4px;
+    }
+    .subjudul {
+        font-size: 11pt;
+        color: #333;
+        margin: 0 0 18px;
+    }
+    table.identitas {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+        margin-bottom: 22px;
+    }
+    table.identitas td {
+        padding: 3px 0;
+        vertical-align: top;
+    }
+    table.identitas td.label {
+        width: 38mm;
+        color: #444;
+    }
+    h2 {
+        font-size: 12.5pt;
+        margin: 15px 0 6px;
+        page-break-after: avoid;
+    }
+    h3 {
+        font-size: 10.5pt;
+        margin: 13px 0 4px;
+        page-break-after: avoid;
+    }
+    p { margin: 0 0 7px; text-align: justify; orphans: 2; widows: 2; }
+    ul, ol { margin: 0 0 10px; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    table.data {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.8pt;
+        margin: 4px 0 10px;
+        page-break-inside: avoid;
+    }
+    table.data th {
+        text-align: left;
+        font-weight: bold;
+        border-bottom: 1.4px solid #111;
+        padding: 4px 8px;
+    }
+    table.data td {
+        border-bottom: 0.7px solid #C8C8C8;
+        padding: 4px 8px;
+        vertical-align: top;
+    }
+    table.data td.kode, .mono {
+        font-family: "Courier New", monospace;
+        font-size: 8.5pt;
+    }
+    figure {
+        margin: 6px 0 12px;
+        page-break-inside: avoid;
+    }
+    figure img {
+        width: 84%;
+        margin: 0 auto;
+        border: 1px solid #BBB;
+        display: block;
+    }
+    figure.sempit img {
+        width: 56%;
+    }
+    figcaption {
+        font-size: 8.5pt;
+        color: #333;
+        margin-top: 5px;
+    }
+    pre {
+        font-family: "Courier New", monospace;
+        font-size: 8.2pt;
+        line-height: 1.4;
+        background: #F5F5F5;
+        border: 1px solid #DDD;
+        padding: 7px 9px;
+        margin: 4px 0 10px;
+        white-space: pre-wrap;
+        page-break-inside: avoid;
+    }
+    .catatan {
+        font-size: 8.5pt;
+        color: #333;
+        border-left: 2px solid #999;
+        padding-left: 10px;
+        margin: 6px 0 12px;
+    }
+    .pindah { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<p class="judul-atas">PROJECT MATA PRAKTIKUM REKAYASA PERANGKAT LUNAK 2</p>
+<h1>Inventaris Lab</h1>
+<p class="subjudul">Aplikasi desktop CRUD inventaris laboratorium dengan Java Swing dan Hibernate ORM</p>
+
+<table class="identitas">
+    <tr><td class="label">Nama</td><td>Nicky Jonathan Purba</td></tr>
+    <tr><td class="label">NPM</td><td>51423102</td></tr>
+    <tr><td class="label">Kelas</td><td>4IA13</td></tr>
+    <tr><td class="label">Mata Praktikum</td><td>Rekayasa Perangkat Lunak 2</td></tr>
+    <tr><td class="label">Materi</td><td>Implementasi CRUD dengan ORM Hibernate pada aplikasi desktop</td></tr>
+</table>
+
+<h2>1. Ringkasan</h2>
+<p>Inventaris Lab mencatat barang laboratorium: kode, nama, kategori, stok, satuan, lokasi, kondisi, dan tanggal masuk. Aplikasi berjalan sebagai program desktop Java Swing, sedangkan seluruh penyimpanan data ditangani Hibernate ORM 6.6 ke database relasional. Tidak ada query SQL yang ditulis manual di kode aplikasi: Hibernate memetakan class ke tabel dan membentuk skema dari anotasi entity.</p>
+<p>Aplikasi punya dua halaman, Barang dan Kategori. Keduanya CRUD penuh dan terhubung relasi satu kategori ke banyak barang. Saat database masih kosong, aplikasi mengisi 16 barang dalam 5 kategori sebagai data awal, sehingga bisa langsung didemokan tanpa import SQL.</p>
+
+<h2>2. Fitur</h2>
+<ul>
+    <li>CRUD barang: tambah, ubah, hapus, dan baca daftar lengkap dengan relasi kategori.</li>
+    <li>CRUD kategori dengan pengaman: kategori yang masih dipakai barang tidak bisa dihapus.</li>
+    <li>Pencarian kode atau nama, filter per kategori, dan pengurutan tiap kolom tabel.</li>
+    <li>Validasi isian: kode wajib unik, stok tidak negatif, tanggal harus berformat benar.</li>
+    <li>Keadaan kosong, memuat, dan gagal tampil terpisah di setiap halaman.</li>
+    <li>Pintasan keyboard: Ctrl+N tambah, Ctrl+F cari, Delete hapus, Esc tutup dialog.</li>
+</ul>
+
+<h2>3. Arsitektur</h2>
+<p>Kode dipisah per tanggung jawab supaya bagian antarmuka tidak mencampur logika database.</p>
+
+<table class="data">
+    <tr><th style="width:32mm">Lapisan</th><th style="width:58mm">Class</th><th>Tugas</th></tr>
+    <tr><td>Model</td><td class="kode">Barang, Kategori, Kondisi</td><td>Entity Hibernate dan enum kondisi barang.</td></tr>
+    <tr><td>Akses data</td><td class="kode">BarangDao, KategoriDao</td><td>Membuka Session, menjalankan transaksi, menyusun HQL.</td></tr>
+    <tr><td>Konfigurasi</td><td class="kode">HibernateUtil, SeedData</td><td>SessionFactory tunggal, pemilihan database, data awal.</td></tr>
+    <tr><td>Antarmuka</td><td class="kode">MainFrame, BarangPanel, KategoriPanel, BarangDialog, KategoriDialog</td><td>Java Swing: tabel, form, pencarian, navigasi.</td></tr>
+    <tr><td>Tampilan</td><td class="kode">Theme, Tombol, Tabel</td><td>Palet, font, tombol, dan renderer tabel.</td></tr>
+</table>
+
+<p>Setiap operasi membuka Session baru lewat <span class="mono">HibernateUtil.open()</span>, menjalankan satu transaksi, lalu menutup Session. Data yang dikirim ke tabel sudah membawa kategori lewat <span class="mono">join fetch</span>, jadi tidak ada lazy loading di luar Session. Pemuatan data dijalankan di <span class="mono">SwingWorker</span> agar jendela tetap responsif.</p>
+
+<h2>4. Pemetaan ORM</h2>
+<table class="data">
+    <tr><th style="width:32mm">Entity</th><th style="width:32mm">Tabel</th><th>Kolom dan anotasi</th></tr>
+    <tr>
+        <td class="kode">Kategori</td>
+        <td class="kode">kategori</td>
+        <td><span class="mono">id</span> (PK, identity), <span class="mono">nama</span> (unik, wajib), <span class="mono">keterangan</span>. Sisi <span class="mono">@OneToMany(mappedBy = "kategori")</span>.</td>
+    </tr>
+    <tr>
+        <td class="kode">Barang</td>
+        <td class="kode">barang</td>
+        <td><span class="mono">id</span> (PK), <span class="mono">kode</span> (unik), <span class="mono">nama</span>, <span class="mono">kategori_id</span> (FK), <span class="mono">stok</span>, <span class="mono">satuan</span>, <span class="mono">lokasi</span>, <span class="mono">kondisi</span>, <span class="mono">tanggal_masuk</span>.</td>
+    </tr>
+</table>
+
+<p>Relasi barang ke kategori memakai <span class="mono">@ManyToOne</span> dengan <span class="mono">@JoinColumn(name = "kategori_id")</span>. Kondisi disimpan sebagai string lewat <span class="mono">@Enumerated(EnumType.STRING)</span> agar isi tabel tetap terbaca. Tanggal memakai <span class="mono">LocalDate</span> yang dipetakan Hibernate ke kolom tanggal.</p>
+
+<pre>@Entity
+@Table(name = "barang")
+public class Barang {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 20)
+    private String kode;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "kategori_id", nullable = false)
+    private Kategori kategori;
+
+    @Enumerated(EnumType.STRING)
+    private Kondisi kondisi;
+}</pre>
+
+<h2>5. Operasi CRUD</h2>
+<table class="data">
+    <tr><th style="width:22mm">Operasi</th><th style="width:38mm">Method</th><th>Cara kerja</th></tr>
+    <tr><td>Tambah</td><td class="kode">simpan()</td><td><span class="mono">session.persist()</span> di dalam transaksi, lalu commit.</td></tr>
+    <tr><td>Baca</td><td class="kode">cari(kataKunci, kategoriId)</td><td>HQL <span class="mono">select b from Barang b join fetch b.kategori</span> dengan filter opsional.</td></tr>
+    <tr><td>Ubah</td><td class="kode">ubah()</td><td><span class="mono">session.merge()</span> pada entity yang sudah diubah dari dialog.</td></tr>
+    <tr><td>Hapus</td><td class="kode">hapus(id)</td><td><span class="mono">session.get()</span> lalu <span class="mono">session.remove()</span>. Kategori diperiksa dulu jumlah barangnya.</td></tr>
+</table>
+
+<p>Pencarian memakai parameter terikat, bukan gabungan string, sehingga aman dari SQL injection:</p>
+
+<pre>StringBuilder hql = new StringBuilder(
+        "select b from Barang b join fetch b.kategori where 1 = 1");
+if (adaKataKunci) {
+    hql.append(" and (lower(b.kode) like :kw or lower(b.nama) like :kw)");
+}
+if (kategoriId != null) {
+    hql.append(" and b.kategori.id = :kategori");
+}
+Query&lt;Barang&gt; query = session.createQuery(hql.toString(), Barang.class);</pre>
+
+<h2>6. Tampilan aplikasi</h2>
+
+<figure>
+    <img src="img/layar-barang.png" alt="Halaman Barang dengan satu baris terpilih">
+    <figcaption>Halaman Barang. Baris terpilih ditandai warna, tombol Ubah dan Hapus aktif, status di bawah menampilkan jumlah data dan database yang dipakai.</figcaption>
+</figure>
+
+<figure class="sempit">
+    <img src="img/dialog-barang.png" alt="Dialog tambah barang">
+    <figcaption>Dialog tambah barang. Semua kolom tabel diisi dari satu form, kategori dipilih dari data yang sudah ada.</figcaption>
+</figure>
+
+<figure>
+    <img src="img/layar-kategori.png" alt="Halaman Kategori">
+    <figcaption>Halaman Kategori. Kolom Barang menghitung jumlah item per kategori langsung dari database.</figcaption>
+</figure>
+
+<h2>7. Menjalankan aplikasi</h2>
+<ol>
+    <li>NetBeans: buka folder project sebagai Maven project, lalu tekan Run.</li>
+    <li>Terminal: jalankan <span class="mono">mvn clean package</span>, lalu <span class="mono">java -jar target/inventaris-lab.jar</span>.</li>
+    <li>Database default H2, file dibuat otomatis di <span class="mono">data/inventaris.mv.db</span>.</li>
+    <li>Untuk MySQL: sesuaikan user dan password di <span class="mono">hibernate-mysql.cfg.xml</span>, lalu jalankan <span class="mono">java -Ddb=mysql -jar target/inventaris-lab.jar</span>.</li>
+</ol>
+
+<h2>8. Pengujian</h2>
+<p>Uji otomatis memakai H2 in-memory terpisah dari data aplikasi. Satu skenario menguji seluruh alur CRUD: membuat kategori dan barang, mencari, mengubah, memeriksa kode ganda, memastikan kategori yang masih dipakai gagal dihapus, lalu menghapus keduanya.</p>
+
+<pre>Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS</pre>
+
+<p>Pemeriksaan manual pada aplikasi yang berjalan:</p>
+<table class="data">
+    <tr><th style="width:62mm">Tindakan</th><th>Hasil</th></tr>
+    <tr><td>Tambah barang lewat dialog</td><td>Baris baru muncul di tabel, data tersimpan di database.</td></tr>
+    <tr><td>Simpan dengan kode kosong</td><td>Dialog bertahan dan menampilkan pesan kesalahan di kolom kode.</td></tr>
+    <tr><td>Kode yang sudah dipakai</td><td>Ditolak dengan pesan kode sudah dipakai barang lain.</td></tr>
+    <tr><td>Cari dan filter kategori</td><td>Tabel menyaring sesuai kata kunci dan kategori, jumlah di header ikut berubah.</td></tr>
+    <tr><td>Hapus barang</td><td>Muncul konfirmasi, data hilang dari tabel dan database.</td></tr>
+    <tr><td>Hapus kategori yang masih dipakai</td><td>Ditolak dengan pesan jumlah barang yang memakai kategori tersebut.</td></tr>
+    <tr><td>Pindah halaman dan buka dialog Tentang</td><td>Halaman berganti tanpa error, identitas pembuat tampil.</td></tr>
+</table>
+
+<p class="catatan">Kode sumber lengkap ada di folder project, termasuk README berisi langkah menjalankan dan uji. Nama dan NPM tercantum di judul jendela, sidebar, dialog Tentang, dan README.</p>
+
+</body>
+</html>
